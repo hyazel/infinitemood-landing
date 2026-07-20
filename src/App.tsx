@@ -47,6 +47,8 @@ function AppContent() {
     }
   }, [location.pathname, hasShownLoading]);
 
+  const isWeatherController = location.pathname === '/weather_controller';
+
   return (
     <LanguageProvider>
       <AnimatePresence mode="wait">
@@ -57,33 +59,31 @@ function AppContent() {
       </AnimatePresence>
 
       {!isLoading && (
-        <Routes location={location} key={location.pathname}>
-          <Route path="/weather_controller" element={<WeatherController />} />
-          <Route path="*" element={
-            <>
-              <Header />
-              <AnimatePresence mode="wait">
-                <Routes location={location} key={location.pathname}>
-                  <Route path="/" element={<PageTransition><Home /></PageTransition>} />
-                  <Route path="/exploration" element={<PageTransition><Exploration /></PageTransition>} />
-                  <Route path="/project" element={<PageTransition><Project /></PageTransition>} />
-                  <Route path="/blog" element={<PageTransition><Blog /></PageTransition>} />
-                  <Route path="/blog/:slug" element={<PageTransition><BlogPost /></PageTransition>} />
-                  <Route path="/follow" element={<PageTransition><FollowPage /></PageTransition>} />
-                  <Route path="/email-confirmed" element={<PageTransition><EmailConfirmation /></PageTransition>} />
-                  <Route path="/demo" element={<PageTransition><Demo /></PageTransition>} />
-                </Routes>
-              </AnimatePresence>
-              {isAudioStarted && (
-                <AudioControl
-                  trackTitle={trackTitle}
-                  weatherLevel={weatherLevel}
-                  natureLevel={natureLevel}
-                />
-              )}
-            </>
-          } />
-        </Routes>
+        <>
+          {!isWeatherController && <Header />}
+
+          <AnimatePresence mode="wait">
+            <Routes location={location} key={location.pathname}>
+              <Route path="/weather_controller" element={<WeatherController />} />
+              <Route path="/" element={<PageTransition><Home /></PageTransition>} />
+              <Route path="/exploration" element={<PageTransition><Exploration /></PageTransition>} />
+              <Route path="/project" element={<PageTransition><Project /></PageTransition>} />
+              <Route path="/blog" element={<PageTransition><Blog /></PageTransition>} />
+              <Route path="/blog/:slug" element={<PageTransition><BlogPost /></PageTransition>} />
+              <Route path="/follow" element={<PageTransition><FollowPage /></PageTransition>} />
+              <Route path="/email-confirmed" element={<PageTransition><EmailConfirmation /></PageTransition>} />
+              <Route path="/demo" element={<PageTransition><Demo /></PageTransition>} />
+            </Routes>
+          </AnimatePresence>
+
+          {!isWeatherController && isAudioStarted && (
+            <AudioControl
+              trackTitle={trackTitle}
+              weatherLevel={weatherLevel}
+              natureLevel={natureLevel}
+            />
+          )}
+        </>
       )}
     </LanguageProvider>
   );
