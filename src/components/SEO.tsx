@@ -21,7 +21,10 @@ const SEO: React.FC<SEOProps> = ({
     jsonLd
 }) => {
     const siteUrl = 'https://www.fragmnt.app';
-    const fullCanonical = canonical ? (canonical.startsWith('http') ? canonical : `${siteUrl}${canonical}`) : siteUrl;
+    const normalizeCanonical = (url: string) => url.endsWith('/') ? url : `${url}/`;
+    const fullCanonical = canonical
+        ? (canonical.startsWith('http') ? normalizeCanonical(canonical) : normalizeCanonical(`${siteUrl}${canonical}`))
+        : `${siteUrl}/`;
     const fullImage = image.startsWith('http') ? image : `${siteUrl}${image}`;
 
     return (

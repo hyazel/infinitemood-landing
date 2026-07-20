@@ -18,7 +18,8 @@ import path from 'path';
         '/project',
         '/follow',
         '/blog',
-        '/blog/lancement-site'
+        '/blog/lancement-site',
+        '/weather_controller'
     ];
 
     for (const route of routes) {

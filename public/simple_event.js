@@ -39,6 +39,8 @@ window.AudioEngine = {
         return "/js/Desktop/";
     })(),
 
+    bankPath: "https://pub-ef27a89c2d194f9b927498e9e1d540ad.r2.dev/",
+
     // --- Core Functions ---
 
     init: function (system, core) {
@@ -297,8 +299,9 @@ window.AudioEngine = {
 // --- FMOD Glue Code ---
 
 function prerun() {
-    // Dynamic Preload Path
-    var fileUrl = window.AudioEngine.basePath;
+    // Use R2 in prod, local path in dev
+    var isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+    var fileUrl = isLocal ? window.AudioEngine.basePath : window.AudioEngine.bankPath;
     var fileName = [
         "Master.bank",
         "Master.strings.bank",

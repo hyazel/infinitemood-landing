@@ -11,14 +11,16 @@ const BLOG_DIR = path.join(__dirname, '../src/content/blog');
 const PUBLIC_DIR = path.join(__dirname, '../public');
 const DIST_DIR = path.join(__dirname, '../dist');
 
+const currentDate = new Date().toISOString().split('T')[0];
+
 // Pages to include in sitemap
 const PAGES = [
-    { url: '/', changefreq: 'weekly', priority: 1.0 },
-    { url: '/demo', changefreq: 'weekly', priority: 0.9 },
-    { url: '/exploration', changefreq: 'monthly', priority: 0.8 },
-    { url: '/project', changefreq: 'monthly', priority: 0.8 },
-    { url: '/follow', changefreq: 'monthly', priority: 0.8 },
-    { url: '/blog', changefreq: 'weekly', priority: 0.7 },
+    { url: '/', changefreq: 'weekly', priority: 1.0, lastmod: currentDate },
+    { url: '/demo/', changefreq: 'weekly', priority: 0.9, lastmod: currentDate },
+    { url: '/exploration/', changefreq: 'monthly', priority: 0.8, lastmod: currentDate },
+    { url: '/project/', changefreq: 'monthly', priority: 0.8, lastmod: currentDate },
+    { url: '/follow/', changefreq: 'monthly', priority: 0.8, lastmod: currentDate },
+    { url: '/blog/', changefreq: 'weekly', priority: 0.7, lastmod: currentDate },
 ];
 
 function getBlogPosts() {
@@ -35,7 +37,7 @@ function getBlogPosts() {
         const slug = data.slug || file.replace('.md', '');
 
         return {
-            url: `/blog/${slug}`,
+            url: `/blog/${slug}/`,
             changefreq: 'monthly',
             priority: 0.6,
             lastmod: data.date ? new Date(data.date).toISOString() : undefined
