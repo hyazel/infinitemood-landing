@@ -24,7 +24,9 @@ window.AudioEngine = {
         demoAcoustic: { path: "event:/Sound Design/demo-acoustic", instance: null, description: null },
         demoAmbient: { path: "event:/Sound Design/demo-ambient", instance: null, description: null },
         demoPiano: { path: "event:/Sound Design/demo-piano", instance: null, description: null },
-        demoJungle: { path: "event:/Sound Design/demo-jungle", instance: null, description: null }
+        demoJungle: { path: "event:/Sound Design/demo-jungle", instance: null, description: null },
+        // Test Events
+        meteoTest: { path: "event:/Meteo/Meteo_test", instance: null, description: null }
     },
     snapshots: {},
 
@@ -168,6 +170,12 @@ window.AudioEngine = {
         if (this.system) {
             this.system.setParameterByName("meteo_type", level, false);
         }
+    },
+
+    playMeteoTest: function () { this.play('meteoTest'); },
+    stopMeteoTest: function (f) { this.stop('meteoTest', f); },
+    setMeteoTestLevel: function (level) {
+        this.setGlobalParameter("meteo_type", level);
     },
 
     playDemoNeoclassic: function () { this.play('demoNeoclassic'); },

@@ -9,6 +9,7 @@ import BlogPost from './views/BlogPost';
 import FollowPage from './views/FollowPage';
 import EmailConfirmation from './views/EmailConfirmation';
 import Demo from './views/Demo';
+import WeatherController from './views/WeatherController';
 import LoadingView from './components/LoadingView';
 import PageTransition from './components/PageTransition';
 import Header from './components/Header';
@@ -57,7 +58,13 @@ function AppContent() {
 
       {!isLoading && (
         <>
-          <Header />
+          {location.pathname === '/weather_controller' ? (
+            <Routes location={location} key={location.pathname}>
+              <Route path="/weather_controller" element={<WeatherController />} />
+            </Routes>
+          ) : (
+            <>
+              <Header />
           <AnimatePresence mode="wait">
             <Routes location={location} key={location.pathname}>
               <Route path="/" element={
@@ -110,6 +117,8 @@ function AppContent() {
               weatherLevel={weatherLevel}
               natureLevel={natureLevel}
             />
+          )}
+            </>
           )}
         </>
       )}
