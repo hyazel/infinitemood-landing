@@ -41,6 +41,9 @@ declare global {
             playMeteoTest: () => void;
             stopMeteoTest: (f?: boolean) => void;
             setMeteoTestLevel: (level: number) => void;
+            playMeteoSystem: () => void;
+            stopMeteoSystem: (f?: boolean) => void;
+            setRainVolume: (value: number) => void;
             activateSnapshot: (name: string) => void;
             deactivateSnapshot: (name: string) => void;
             setMute: (isMuted: boolean) => void;
@@ -223,6 +226,24 @@ class AudioManager {
     public setMeteoTestLevel(level: number) {
         if (window.AudioEngine) {
             window.AudioEngine.setMeteoTestLevel(level);
+        }
+    }
+
+    public playMeteoSystem() {
+        if (window.AudioEngine) {
+            window.AudioEngine.playMeteoSystem();
+        }
+    }
+
+    public stopMeteoSystem() {
+        if (window.AudioEngine) {
+            window.AudioEngine.stopMeteoSystem(true);
+        }
+    }
+
+    public setRainVolume(value: number) {
+        if (window.AudioEngine) {
+            window.AudioEngine.setRainVolume(value);
         }
     }
 
