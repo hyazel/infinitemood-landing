@@ -4,7 +4,8 @@ import AudioManager from "../utils/AudioManager";
 // ─── Constants ────────────────────────────────────────────────────────────────
 
 const STATES = ["Calm", "Light", "Rain", "Storm"] as const;
-const HOLD_MS = 500;
+const HOLD_MS = 800;
+const HOLD_DELAY_MS = 300; // dead zone before ring starts drawing
 const AUTO_STEP_MS = 5 * 60 * 1000;   // Version A: 5 min per step
 const AUTO_SINE_MS = 10 * 60 * 1000;  // Version B: 10 min full cycle
 
@@ -104,7 +105,9 @@ function DropGlyph({ pos, auto, onDrag, onCommit, onAutoToggle, showFill, isPlay
     holdStart.current = performance.now();
     const tick = () => {
       const elapsed = performance.now() - holdStart.current;
-      const p = Math.min(1, elapsed / HOLD_MS);
+      // Only start drawing ring after dead zone
+      const ringElapsed = Math.max(0, elapsed - HOLD_DELAY_MS);
+      const p = Math.min(1, ringElapsed / (HOLD_MS - HOLD_DELAY_MS));
       setHoldProgress(p);
       if (p < 1) holdRafRef.current = requestAnimationFrame(tick);
     };
