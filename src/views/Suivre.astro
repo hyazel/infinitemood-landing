@@ -18,36 +18,31 @@ const t = T[lang], f = t.follow;
       <i class="ripple"></i><i class="ripple"></i><i class="ripple"></i>
       <i class="dot"></i>
     </div>
-    <p class="cap eyebrow in">{f.eyebrow}</p>
-    <h1 class="in" id="title">{f.h1}</h1>
-    <p class="phr serif in" id="phr"><span class="on">{f.phr[0]}</span> <span>{f.phr[1]}</span></p>
+    <h1 class="in" id="title"><span class="on">{f.phr[0]}</span><span aria-hidden="true">{f.phr[1]}</span></h1>
 
     <form class="in" id="form" novalidate data-lang={lang}>
       <div class="field">
         <input type="email" id="email" name="email" autocomplete="email" inputmode="email" placeholder={f.placeholder} aria-label={f.emailLabel} required>
         <button class="send" type="submit" aria-label={t.followCta}><svg viewBox="0 0 16 10" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 5h14M11 1l4 4-4 4"/></svg></button>
       </div>
-      <p class="sub" id="sub" data-error={f.error}>{f.sub}</p>
+      <p class="msg" id="msg" role="alert" data-error={f.error}></p>
     </form>
     <div class="welcome" id="welcome" role="status" aria-live="polite">
       <p class="h">{f.welcome}</p>
       <p class="serif">{f.welcomeSub}</p>
     </div>
 
-    <p class="perks cap in">{t.perks.map((p, i) => <>{i > 0 && <b>·</b>}{p}</>)}</p>
-    <p class="founders cap in">{f.founders}</p>
+    <p class="promise serif in">{f.promise}</p>
 
     <footer class="cap in">
-      <a href={DISCORD} rel="noopener">{f.discord}</a>
-      <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+      <a href={DISCORD} rel="noopener">{f.discord}</a><b aria-hidden="true">·</b><a href={`mailto:${EMAIL}`}>{f.contact}</a>
     </footer>
   </main>
 
   <script>
     const form = document.getElementById('form') as HTMLFormElement, email = document.getElementById('email') as HTMLInputElement;
-    const enso = document.getElementById('enso')!, phr = document.getElementById('phr')!.children, sub = document.getElementById('sub')!;
+    const enso = document.getElementById('enso')!, phr = document.getElementById('title')!.children, msg = document.getElementById('msg')!;
     const valid = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
-    const subText = sub.textContent;
     function sync() {
       const v = email.value.trim(), ok = valid(v);
       form.classList.toggle('valid', ok); form.classList.remove('invalid');
@@ -58,13 +53,13 @@ const t = T[lang], f = t.follow;
     form.addEventListener('submit', async e => {
       e.preventDefault();
       if (!valid(email.value.trim())) { form.classList.remove('invalid'); void form.offsetWidth; form.classList.add('invalid'); email.setAttribute('aria-invalid', 'true'); email.focus(); return; }
-      email.removeAttribute('aria-invalid'); form.classList.add('busy'); sub.textContent = subText; sub.classList.remove('err');
+      email.removeAttribute('aria-invalid'); form.classList.add('busy'); msg.textContent = '';
       try {
         const r = await fetch('/api/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email.value.trim(), lang: form.dataset.lang }) });
         if (!r.ok) throw new Error(String(r.status));
         document.body.classList.add('joined'); enso.style.setProperty('--gap', '0');
       } catch {
-        sub.textContent = sub.dataset.error!; sub.classList.add('err');
+        msg.textContent = msg.dataset.error!;
       } finally { form.classList.remove('busy'); }
     });
     sync();
@@ -88,11 +83,11 @@ const t = T[lang], f = t.follow;
   body.joined .enso .ripple:nth-child(3) { animation-delay:.6s; } body.joined .enso .ripple:nth-child(4) { animation-delay:1.2s; }
   @keyframes ripple { 0% { opacity:0; transform:scale(.3); } 18% { opacity:.5; } 100% { opacity:0; transform:scale(1.5); } }
 
-  .suivre h1, .suivre .welcome .h { font-weight:300; font-size:clamp(28px, calc(var(--u) * 6), 46px); letter-spacing:-.018em; line-height:1.12; margin-top:.5em; text-wrap:balance; }
-  .suivre .phr { margin-top:.7em; font-size:clamp(18px, calc(var(--u) * 3.2), 25px); line-height:1.4; }
-  .suivre .phr span { color:rgba(160,112,96,.55); transition:color .9s ease; }
-  .suivre .phr span.on { color:var(--brun); }
-  .suivre .eyebrow { color:var(--braise); }
+  .suivre h1, .suivre .welcome .h { font-weight:300; font-size:clamp(28px, calc(var(--u) * 6), 46px); letter-spacing:-.018em; line-height:1.12; text-wrap:balance; }
+  /* une seule phrase à la fois : « Rejoignez le cercle », puis « Façonnez Fragmnt » quand l'adresse est valide */
+  .suivre h1 { display:grid; }
+  .suivre h1 span { grid-area:1 / 1; opacity:0; transform:translateY(6px); transition:opacity .8s ease, transform .9s var(--soft); }
+  .suivre h1 span.on { opacity:1; transform:none; }
 
   .suivre form { margin-top:clamp(26px, 5vh, 46px); width:min(100%, 420px); position:relative; transition:opacity .7s ease, transform .7s var(--soft); }
   .suivre .field { display:flex; align-items:center; gap:10px; border-bottom:1px solid rgba(59,31,16,.45); padding-bottom:8px; transition:border-color .5s ease; }
@@ -107,17 +102,18 @@ const t = T[lang], f = t.follow;
   .suivre form.invalid .field { border-color:var(--braise); animation:shake .5s ease; }
   @keyframes shake { 20% { transform:translateX(-5px); } 40% { transform:translateX(5px); } 60% { transform:translateX(-3px); } 80% { transform:translateX(3px); } }
   .suivre form.busy { opacity:.5; pointer-events:none; }
-  .suivre .sub { margin-top:16px; font-size:14px; line-height:1.7; color:var(--brun-m); }
-  .suivre .sub.err { color:var(--braise); }
-  .suivre .perks { margin-top:clamp(20px, 3.6vh, 34px); }
-  .suivre .founders { margin-top:12px; color:var(--terre); opacity:.8; }
+  .suivre .msg { position:absolute; left:0; right:0; top:calc(100% + 12px); font-size:14px; line-height:1.5; color:var(--braise); }
+  .suivre .promise { margin-top:clamp(28px, 5vh, 44px); font-size:clamp(16px, calc(var(--u) * 2.6), 19px); color:var(--terre); }
+  /* l'erreur prend la place de la promesse, jamais les deux */
+  .suivre form:has(.msg:not(:empty)) ~ .promise { visibility:hidden; }
   .suivre .welcome { display:none; margin-top:clamp(22px, 4vh, 40px); }
   .suivre .welcome .h { margin:0; color:var(--brun); }
   .suivre .welcome .serif { margin-top:.6em; font-size:clamp(17px, calc(var(--u) * 3), 23px); color:var(--brun-m); }
-  body.joined form, body.joined .founders, body.joined #title, body.joined #phr, body.joined .eyebrow { display:none; }
+  body.joined form, body.joined .promise, body.joined #title { display:none; }
   body.joined .welcome { display:block; animation:in 1.4s var(--soft) both; }
 
-  .suivre footer { margin-top:clamp(30px, 6vh, 60px); display:flex; flex-wrap:wrap; justify-content:center; gap:10px 34px; color:var(--brun-m); }
+  .suivre footer { margin-top:clamp(40px, 8vh, 80px); display:flex; align-items:center; justify-content:center; gap:16px; color:var(--terre); }
+  .suivre footer b { font-weight:400; color:var(--braise); }
   .suivre footer a { padding:6px 0; position:relative; }
   .suivre footer a::after { content:''; position:absolute; left:0; right:.28em; bottom:2px; height:1px; background:currentColor; opacity:.35; }
   .suivre footer a:hover { color:var(--brun); }

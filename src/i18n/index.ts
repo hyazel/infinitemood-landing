@@ -67,17 +67,15 @@ const fr = {
   follow: {
     title: 'Suivre Fragmnt — accès anticipé et bêta',
     description: 'Inscrivez-vous pour suivre Fragmnt : prototypes, démos jouables, votes et accès anticipé à la bêta de l’app de musiques d’ambiance.',
-    eyebrow: 'Accès anticipé',
-    h1: 'Restez dans l’ambiance',
-    phr: ['Rejoignez le cercle.', 'Façonnez Fragmnt.'],
+    phr: ['Rejoignez le cercle.', 'Façonnez Fragmnt.'],   // la 1re s'affiche, la 2de la remplace quand l'adresse est valide
     placeholder: 'votre@email.com',
     emailLabel: 'Adresse e-mail',
-    sub: 'Inscrivez-vous pour recevoir les dernières nouvelles.',
-    founders: 'Rejoignez les membres fondateurs',
+    promise: 'Démos, bêta, accès anticipé.',
     welcome: 'Bienvenue à bord.',
     welcomeSub: 'Vérifiez votre boîte mail pour confirmer l’inscription.',
     error: 'L’inscription n’a pas abouti. Réessayez dans un instant.',
-    discord: 'Rejoindre le Discord',
+    discord: 'Discord',
+    contact: 'Contact',
   },
 
   confirmation: {
@@ -149,17 +147,15 @@ const en: typeof fr = {
   follow: {
     title: 'Follow Fragmnt — early access and beta',
     description: 'Sign up to follow Fragmnt: prototypes, playable demos, votes and early access to the beta of the ambient music app.',
-    eyebrow: 'Early access',
-    h1: 'Stay in the mood',
     phr: ['Join the circle.', 'Shape Fragmnt.'],
     placeholder: 'your@email.com',
     emailLabel: 'Email address',
-    sub: 'Sign up to receive the latest news.',
-    founders: 'Join the founding members',
+    promise: 'Demos, beta, early access.',
     welcome: 'Welcome aboard.',
     welcomeSub: 'Check your inbox to confirm your sign-up.',
     error: 'The sign-up didn’t go through. Please try again in a moment.',
-    discord: 'Join the Discord',
+    discord: 'Discord',
+    contact: 'Contact',
   },
 
   confirmation: {
