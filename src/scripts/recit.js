@@ -113,8 +113,8 @@ function demoLoad() {
   a.addEventListener('canplaythrough', () => { demo.intro = true; }, { once:true });
   a.addEventListener('ended', () => { demo.playingIntro = false; a.classList.remove('on'); if (beat >= 12 && beat <= 14) demoPlay(v); });
   const c = $('demoSet'); c.addEventListener('canplay', () => { demo.set = true; if (beat === 15) demoGo(15, 14); }, { once:true });
-  c.src = '/video/demo-reglages.mp4'; c.preload = 'auto'; c.load();
-  v.src = '/video/demo-boucle.mp4'; v.preload = 'auto'; v.load(); a.src = '/video/demo-approche.mp4'; a.preload = 'auto'; a.load();
+  c.src = `${DATA.video}/demo-reglages.mp4`; c.preload = 'auto'; c.load();
+  v.src = `${DATA.video}/demo-boucle.mp4`; v.preload = 'auto'; v.load(); a.src = `${DATA.video}/demo-approche.mp4`; a.preload = 'auto'; a.load();
 }
 function demoPlay(v) {                   // avec le son si le navigateur l'accepte (il faut un geste du visiteur), sinon en muet
   v.muted = !demo.sound || beat < 15; v.volume = .9;   // muet jusqu'à la démo des réglages : le son n'arrive qu'avec elle

@@ -11,7 +11,7 @@ Hébergé sur Cloudflare Pages.
 | écrire un article | un fichier `.md` dans `src/content/blog/fr/` (et sa traduction dans `src/content/blog/en/`, avec `key:` = nom du fichier français) |
 | changer le récit de l'accueil (dessins) | `src/views/Recit.astro`, `src/views/recit.css` |
 | changer l'animation du récit | `src/scripts/recit.js` |
-| changer une vidéo de la démo | `public/video/` (garder les mêmes noms) |
+| changer une vidéo de la démo | l'envoyer dans le stockage R2 (bucket `fragmnt-banks`, dossier `site/video/`, mêmes noms) : `npx wrangler r2 object put fragmnt-banks/site/video/demo-boucle.mp4 --file demo-boucle.mp4 --content-type video/mp4 --remote` |
 | les pages Projet, Suivre, Blog | `src/views/` |
 | le menu et le logo | `src/components/Chrome.astro` |
 | les redirections des anciennes adresses | `public/_redirects` |

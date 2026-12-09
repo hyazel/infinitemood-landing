@@ -3,7 +3,7 @@
 // Tout le texte est aussi écrit en clair dans la page (bloc .sr) : Google le lit, les lecteurs d'écran aussi.
 import Base from '../layouts/Base.astro';
 import Chrome from '../components/Chrome.astro';
-import { PATHS, T, type Lang } from '../i18n';
+import { PATHS, T, VIDEO_BASE, type Lang } from '../i18n';
 import './recit.css';
 
 interface Props { lang: Lang }
@@ -13,6 +13,7 @@ const follow = PATHS.follow[lang];
 const arrow = '<svg viewBox="0 0 14 10" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 5h12M9 1l4 4-4 4"/></svg>';
 // ce que le script affiche, écran par écran (le bouton final est construit ici, dans la bonne langue)
 const data = {
+  video: VIDEO_BASE,
   groups: { ...G, cta: { ...G.cta, extra: `<a class="cta cap" href="${follow}">${t.followCta}${arrow}</a><p class="perks cap">${t.perks.join('<b>·</b>')}</p>` } },
 };
 const story = [G.app, G.hero, G.usage, G.sans, G.sens, G.duo, G.perso, G.outro, G.cta];

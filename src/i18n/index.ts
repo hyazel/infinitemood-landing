@@ -13,6 +13,10 @@ export const PATHS: Record<Page, Record<Lang, string>> = {
   blog:         { fr: '/blog/',         en: '/en/blog/' },
 };
 
+// Où sont rangées les vidéos de la démo (stockage R2 de Cloudflare : il les sert par morceaux, ce que Safari sur iPhone exige).
+// Pour changer une vidéo : l'envoyer au même nom dans le bucket fragmnt-banks, dossier site/video/ (voir README).
+export const VIDEO_BASE = 'https://pub-ef27a89c2d194f9b927498e9e1d540ad.r2.dev/site/video';
+
 export const DISCORD = 'https://discord.gg/QgHGhCCx';
 export const EMAIL = 'hello@fragmnt.app';
 
