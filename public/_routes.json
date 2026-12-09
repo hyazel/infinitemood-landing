@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "include": ["/*"],
+  "exclude": ["/video/*", "/img/*", "/_astro/*", "/favicon.svg", "/robots.txt"]
+}
