@@ -2,7 +2,7 @@
 // 1. Une seule adresse pour le site : fragmnt.app → www.fragmnt.app (sinon Google voit deux copies).
 // 2. L'ancien site servait l'anglais avec ?lang=en : on renvoie vers la vraie page anglaise.
 
-const EN: Record<string, string> = { '/': '/en/', '/project': '/en/project/', '/project/': '/en/project/', '/follow': '/en/follow/', '/follow/': '/en/follow/', '/blog': '/en/blog/', '/blog/': '/en/blog/' };
+const EN: Record<string, string> = { '/': '/en/', '/project': '/en/project/', '/project/': '/en/project/', '/follow': '/en/follow/', '/follow/': '/en/follow/' };
 
 export const onRequest = async (context: { request: Request; next: () => Promise<Response> }) => {
   const url = new URL(context.request.url);

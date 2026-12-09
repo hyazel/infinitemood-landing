@@ -8,7 +8,7 @@ Hébergé sur Cloudflare Pages.
 | Je veux… | Fichier |
 |---|---|
 | changer un texte (FR et EN) | `src/i18n/index.ts` |
-| écrire un article | un fichier `.md` dans `src/content/blog/fr/` (et sa traduction dans `src/content/blog/en/`, avec `key:` = nom du fichier français) |
+| écrire un article | le blog est en pause (non publié). Les articles sont dans `src/content/blog/` ; pour le rouvrir, restaurer `src/pages/blog` et `src/pages/en/blog` depuis l'historique git, remettre le lien dans `Chrome.astro` et retirer les redirections `/blog` de `public/_redirects` |
 | changer le récit de l'accueil (dessins) | `src/views/Recit.astro`, `src/views/recit.css` |
 | changer l'animation du récit | `src/scripts/recit.js` |
 | changer une vidéo de la démo | l'envoyer dans le stockage R2 (bucket `fragmnt-banks`, dossier `site/video/`, mêmes noms) : `npx wrangler r2 object put fragmnt-banks/site/video/demo-boucle.mp4 --file demo-boucle.mp4 --content-type video/mp4 --remote` |

@@ -1,7 +1,0 @@
----
-import V from '../../views/Article.astro';
-import { postPaths } from '../../lib/blog';
-export const getStaticPaths = () => postPaths('fr');
-const { post, translation } = Astro.props;
----
-<V lang="fr" post={post} translation={translation} />

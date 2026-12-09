@@ -16,7 +16,6 @@ const otherHref = other ?? (here ? PATHS[here][o] : PATHS.home[o]);
 <nav class="chrome top cap">
   {here !== 'home' && <a class="opt" href={PATHS.home[lang]}>{t.home}</a>}
   <a class:list={[{ here: here === 'project' }]} href={PATHS.project[lang]} aria-current={here === 'project' ? 'page' : undefined}>{t.project}</a>
-  <a class:list={['opt', { here: here === 'blog' }]} href={PATHS.blog[lang]} aria-current={here === 'blog' ? 'page' : undefined}>{t.blog}</a>
   <a href={otherHref} hreflang={o} lang={o} aria-label={t.otherLabel}>{t.other}</a>
   {here === 'follow'
     ? <a class="here" href={PATHS.follow[lang]} aria-current="page">{t.follow}</a>

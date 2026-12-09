@@ -11,3 +11,9 @@
 /demo/              /                   301
 /weather_controller /                   301
 /sitemap.xml        /sitemap-index.xml  301
+
+# Le blog n'est pas encore publié (302 = provisoire : on pourra le rouvrir sans que Google garde la redirection)
+/blog               /                   302
+/blog/*             /                   302
+/en/blog            /en/                302
+/en/blog/*          /en/                302
