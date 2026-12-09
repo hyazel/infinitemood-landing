@@ -1,3 +1,8 @@
 name = "fragmnt-landing"
 compatibility_date = "2024-09-23"
 pages_build_output_dir = "./dist"
+
+# Numéros des formulaires Kit (pas secrets). La clé API, elle, est un Secret défini dans le tableau de bord Cloudflare : KIT_API_KEY.
+[vars]
+KIT_FORM_ID_FR = "9042062"
+KIT_FORM_ID_EN = "9042268"
