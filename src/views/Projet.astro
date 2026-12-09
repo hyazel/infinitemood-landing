@@ -1,0 +1,159 @@
+---
+// La page Projet : une page à lire, qui défile. Une colonne de texte, le sommaire dans la marge, le dot sur la section en cours.
+import Base from '../layouts/Base.astro';
+import Chrome from '../components/Chrome.astro';
+import { PATHS, T, type Lang } from '../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = T[lang], p = t.project, follow = PATHS.follow[lang];
+const sections = [['concept', p.concept.label], ['workflow', p.workflow.label], ['impact', p.impact.label], ['visuels', p.visuals.label], ['racines', p.roots.label], ['acces', p.access.label]];
+const scenes = [['desert', 13, 3], ['island', 22, -2], ['town', 9, 5], ['europe', 17, 1], ['jungle', 11, -4], ['brutalism', 14, 4]] as const;
+---
+<Base lang={lang} title={p.title} description={p.description} page="project" bodyClass="projet">
+  <Chrome lang={lang} here="project" />
+  <nav class="chrome toc cap" id="toc" aria-label={p.toc}>
+    <i id="tocDot"></i>
+    {sections.map(([id, label]) => <a href={`#${id}`}>{label}</a>)}
+  </nav>
+  <div class="rail"><b id="rail"></b></div>
+
+  <main>
+    <header class="head">
+      <div class="wrap">
+        <div class="maga" aria-hidden="true"><svg viewBox="0 0 80 80"><path pathLength="1" d="M38 8 C53 5,63 21,63 41 C63 60,52 72,40 73 C28 73,16 63,16 47 C16 29,22 11,38 8 Z"/></svg><i></i></div>
+        <h1 class="word rv"><span class="sr">Fragmnt</span><span aria-hidden="true">Fr<span class="dia">a<span class="ember"></span></span>g</span><span class="mnt" aria-hidden="true">mnt</span></h1>
+        <p class="about serif rv">{p.about}</p>
+        <p class="release cap rv">{p.release}</p>
+      </div>
+      <span class="down" aria-hidden="true"></span>
+    </header>
+
+    <section id="concept"><div class="wrap">
+      <p class="label cap rv">{p.concept.label}</p>
+      <p class="lead serif rv">{p.concept.lead}</p>
+      <p class="rv" style="margin-top:1.4em">{p.concept.p}</p>
+      <p class="goal serif rv">{p.concept.goal}</p>
+    </div></section>
+
+    <section id="workflow"><div class="wrap">
+      <p class="label cap rv">{p.workflow.label}</p>
+      <h2 class="rv">{p.workflow.title}</h2>
+      <ol class="steps">{p.workflow.steps.map(s => <li class="rv">{s}</li>)}</ol>
+    </div></section>
+
+    <section id="impact">
+      <div class="wrap"><p class="label cap rv">{p.impact.label}</p><h2 class="rv">{p.impact.title}</h2></div>
+      <div class="wide three">{p.impact.items.map(([h, txt]) => <div class="rv"><h3>{h}</h3><p>{txt}</p></div>)}</div>
+    </section>
+
+    <section id="visuels">
+      <div class="wrap">
+        <p class="label cap rv">{p.visuals.label}</p>
+        <h2 class="rv">{p.visuals.title}</h2>
+        {p.visuals.p.map(txt => <p class="rv">{txt}</p>)}
+      </div>
+      <div class="wide orbs rv" aria-hidden="true">
+        {scenes.map(([img, d, y]) => <i style={`--d:${d};--y:${y};background-image:url(/img/scene-${img}.jpg)`}></i>)}
+      </div>
+    </section>
+
+    <section id="racines"><div class="wrap">
+      <p class="label cap rv">{p.roots.label}</p>
+      <h2 class="rv">{p.roots.title}</h2>
+      <div class="roots">
+        <div class="rv"><h3>{p.roots.music}</h3><p class="serif">{p.roots.musicText}</p></div>
+        <div class="rv"><h3>{p.roots.universe}</h3><p class="serif">{p.roots.universeText}</p></div>
+      </div>
+    </div></section>
+
+    <section id="acces" class="access"><div class="wrap">
+      <h2 class="rv">{p.access.title}</h2>
+      <p class="serif rv">{p.access.before} <a class="lnk" href={follow}>{p.access.link}</a> {p.access.after}</p>
+      <a class="cta cap rv" href={follow}>{t.followCta}<svg viewBox="0 0 14 10" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 5h12M9 1l4 4-4 4"/></svg></a>
+    </div></section>
+  </main>
+
+  <script>
+    // apparition douce au défilement
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px', threshold: .08 });
+    document.querySelectorAll<HTMLElement>('.rv').forEach((el, i) => { el.style.transitionDelay = (i % 4) * 70 + 'ms'; io.observe(el); });
+    // barre de progression, et dot du sommaire sur la section en cours
+    const links = [...document.querySelectorAll<HTMLAnchorElement>('#toc a')], secs = links.map(a => document.querySelector(a.getAttribute('href')!)!);
+    const tocDot = document.getElementById('tocDot')!, rail = document.getElementById('rail')!;
+    function spy() {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      rail.style.width = (max > 0 ? scrollY / max * 100 : 0) + '%';
+      let cur = -1; secs.forEach((s, i) => { if (s.getBoundingClientRect().top < innerHeight * .45) cur = i; });
+      if (scrollY >= max - 4) cur = secs.length - 1;
+      links.forEach((a, i) => a.classList.toggle('on', i === cur));
+      const a = links[Math.max(cur, 0)]; tocDot.style.transform = `translateY(${a.offsetTop + a.offsetHeight / 2}px)`; tocDot.style.opacity = cur < 0 ? '.35' : '1';
+    }
+    addEventListener('scroll', spy, { passive: true }); addEventListener('resize', spy); spy();
+  </script>
+</Base>
+
+<style is:global>
+  body.projet { --gutter:clamp(22px, 5vw, 72px); --col:min(100% - var(--gutter) * 2, 660px); }
+  html:has(body.projet) { scroll-behavior:smooth; }
+
+  .toc { left:var(--edge); top:50%; transform:translateY(-50%); display:flex; flex-direction:column; gap:14px; padding-left:18px; }
+  .toc a { color:var(--terre); transition:color .5s ease; white-space:nowrap; }
+  .toc a.on, .toc a:hover { color:var(--brun); }
+  .toc i { position:absolute; left:0; top:0; width:7px; height:7px; margin-top:-3.5px; border-radius:50%; background:var(--braise); transition:transform .9s var(--soft); }
+
+  .projet main { position:relative; z-index:1; padding-bottom:clamp(90px, 16vh, 170px); }
+  .projet .wrap { width:var(--col); margin:0 auto; }
+  .rv { opacity:0; transform:translateY(16px); transition:opacity 1.3s ease, transform 1.3s var(--soft); }
+  .rv.in { opacity:1; transform:none; }
+
+  .head { min-height:100vh; min-height:100svh; display:flex; align-items:center; position:relative; padding:clamp(100px, 16vh, 150px) 0 clamp(60px, 10vh, 110px); }
+  .head .wrap { position:relative; }
+  .word { display:inline-flex; align-items:baseline; font-weight:300; font-size:clamp(46px, calc(var(--u) * 11), 84px); letter-spacing:.03em; line-height:1; }
+  .about { margin-top:clamp(22px, 4vh, 40px); font-size:clamp(22px, calc(var(--u) * 4.2), 33px); line-height:1.32; letter-spacing:-.005em; text-wrap:balance; max-width:17em; }
+  .release { margin-top:clamp(20px, 3.4vh, 34px); color:var(--braise); }
+  .head .maga { position:absolute; right:calc(var(--u) * -32); top:50%; width:calc(var(--u) * 30); height:calc(var(--u) * 30); transform:translateY(-50%); }
+  .head .maga svg { width:100%; height:100%; overflow:visible; display:block; }
+  .head .maga path { fill:none; stroke:var(--brun); stroke-width:.5px; stroke-linecap:round; stroke-dasharray:1; stroke-dashoffset:1; animation:draw 2.6s var(--soft) .5s forwards; }
+  .head .maga i { position:absolute; left:56.25%; top:66.25%; width:13.75%; height:13.75%; margin:-6.875%; border-radius:50%; background:var(--braise); opacity:0; animation:pop 1.2s ease 1.9s forwards; }
+  @keyframes draw { to { stroke-dashoffset:0; } }
+  @keyframes pop { to { opacity:1; } }
+  .down { position:absolute; left:50%; bottom:clamp(22px, 5vh, 46px); transform:translateX(-50%); width:1px; height:44px; background:linear-gradient(180deg, rgba(59,31,16,0), rgba(59,31,16,.55)); }
+
+  .projet section { padding:clamp(56px, 11vh, 120px) 0; scroll-margin-top:40px; }
+  .label { color:var(--terre); display:flex; align-items:center; gap:14px; margin-bottom:clamp(22px, 4vh, 38px); }
+  .label::after { content:''; width:44px; height:1px; background:currentColor; opacity:.5; }
+  .projet h2 { font-weight:300; font-size:clamp(28px, calc(var(--u) * 5.6), 44px); letter-spacing:-.018em; line-height:1.14; margin-bottom:clamp(22px, 4vh, 40px); text-wrap:balance; }
+  .projet main p { font-size:clamp(16px, 1.25vw, 18px); line-height:1.8; color:var(--brun-m); }
+  .projet main p + p { margin-top:1.1em; }
+  .projet main .lead { font-size:clamp(21px, calc(var(--u) * 3.6), 29px); line-height:1.4; color:var(--brun); text-wrap:pretty; }
+  .projet main .goal { margin-top:clamp(26px, 5vh, 46px); padding-left:22px; position:relative; font-size:clamp(19px, calc(var(--u) * 3.1), 25px); line-height:1.45; color:var(--brun); }
+  .goal::before { content:''; position:absolute; left:0; top:.62em; width:7px; height:7px; border-radius:50%; background:var(--braise); }
+  .projet main .about { color:var(--brun); }
+  .projet main .release { font-size:9px; line-height:1.4; color:var(--braise); }
+
+  .steps { list-style:none; counter-reset:s; }
+  .steps li { counter-increment:s; display:grid; grid-template-columns:clamp(46px, 7vw, 74px) 1fr; align-items:baseline; padding:clamp(18px, 3vh, 28px) 0; border-top:1px solid rgba(59,31,16,.14); font-size:clamp(18px, calc(var(--u) * 3), 24px); line-height:1.4; }
+  .steps li:last-child { border-bottom:1px solid rgba(59,31,16,.14); }
+  .steps li::before { content:counter(s); font-family:'Fraunces', serif; font-weight:300; font-variation-settings:'SOFT' 100, 'opsz' 72; font-size:1.7em; line-height:1; color:var(--terre); }
+
+  .wide { width:min(100% - var(--gutter) * 2, 980px); margin:0 auto; }
+  .three { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:clamp(22px, 3.4vw, 50px); }
+  .three h3 { font-weight:300; font-size:clamp(20px, calc(var(--u) * 3.3), 26px); letter-spacing:-.01em; line-height:1.22; margin-bottom:.7em; padding-top:18px; border-top:1px solid var(--brun); }
+  .projet main .three p { font-size:15.5px; line-height:1.75; }
+
+  .orbs { margin-top:clamp(34px, 7vh, 70px); display:flex; align-items:center; justify-content:center; gap:clamp(12px, 2.6vw, 36px); flex-wrap:wrap; }
+  .orbs i { display:block; flex:none; width:calc(var(--u) * var(--d)); height:calc(var(--u) * var(--d)); min-width:calc(var(--d) * 3.4px); min-height:calc(var(--d) * 3.4px); border-radius:50%; background:#cfc7bb center / cover; box-shadow:0 0 0 1px rgba(59,31,16,.2); transform:translateY(calc(var(--u) * var(--y))); transition:transform 1.6s var(--soft); }
+  .orbs i:hover { transform:translateY(calc(var(--u) * var(--y))) scale(1.05); }
+
+  .roots { display:grid; grid-template-columns:1fr 1fr; gap:clamp(26px, 5vw, 64px); }
+  .roots h3 { font-size:9px; font-weight:400; letter-spacing:.42em; text-transform:uppercase; color:var(--terre); margin-bottom:16px; }
+  .projet main .roots p, .projet main .access p { font-size:clamp(19px, calc(var(--u) * 3.1), 25px); line-height:1.5; color:var(--brun); }
+  .access a.lnk { border-bottom:1px solid var(--braise); color:var(--braise); padding-bottom:1px; transition:color .3s, border-color .3s; }
+  .access a.lnk:hover { color:var(--brun); border-color:var(--brun); }
+  .access .cta { margin-top:clamp(26px, 5vh, 44px); }
+
+  @media (max-width: 1180px) { .toc { display:none; } .head .maga { right:0; top:auto; bottom:calc(100% + 26px); transform:none; width:calc(var(--u) * 20); height:calc(var(--u) * 20); min-width:96px; min-height:96px; } }
+  @media (max-width: 760px) { .three, .roots { grid-template-columns:1fr; } .three { gap:34px; } }
+  @media (prefers-reduced-motion: reduce) { html:has(body.projet) { scroll-behavior:auto; } .rv { opacity:1; transform:none; transition:none; } .head .maga path { animation:none; stroke-dashoffset:0; } .head .maga i { animation:none; opacity:1; } .toc i { transition:none; } }
+</style>

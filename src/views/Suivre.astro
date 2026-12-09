@@ -1,0 +1,125 @@
+---
+// La page Suivre : une seule idée, « Rejoignez le cercle ». L'ensō est ouvert ; il se referme quand l'adresse est valide.
+// L'inscription part vers /api/subscribe (functions/api/subscribe.ts), qui l'envoie à Kit sans jamais exposer la clé.
+import Base from '../layouts/Base.astro';
+import Chrome from '../components/Chrome.astro';
+import { DISCORD, EMAIL, T, type Lang } from '../i18n';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = T[lang], f = t.follow;
+---
+<Base lang={lang} title={f.title} description={f.description} page="follow" bodyClass="suivre">
+  <Chrome lang={lang} here="follow" />
+
+  <main>
+    <div class="enso in" aria-hidden="true">
+      <svg viewBox="0 0 100 100"><path class="stroke" id="enso" pathLength="1" d="M50 5 A45 45 0 1 1 49.990 5"/></svg>
+      <i class="ripple"></i><i class="ripple"></i><i class="ripple"></i>
+      <i class="dot"></i>
+    </div>
+    <p class="cap eyebrow in">{f.eyebrow}</p>
+    <h1 class="in" id="title">{f.h1}</h1>
+    <p class="phr serif in" id="phr"><span class="on">{f.phr[0]}</span> <span>{f.phr[1]}</span></p>
+
+    <form class="in" id="form" novalidate data-lang={lang}>
+      <div class="field">
+        <input type="email" id="email" name="email" autocomplete="email" inputmode="email" placeholder={f.placeholder} aria-label={f.emailLabel} required>
+        <button class="send" type="submit" aria-label={t.followCta}><svg viewBox="0 0 16 10" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 5h14M11 1l4 4-4 4"/></svg></button>
+      </div>
+      <p class="sub" id="sub" data-error={f.error}>{f.sub}</p>
+    </form>
+    <div class="welcome" id="welcome" role="status" aria-live="polite">
+      <p class="h">{f.welcome}</p>
+      <p class="serif">{f.welcomeSub}</p>
+    </div>
+
+    <p class="perks cap in">{t.perks.map((p, i) => <>{i > 0 && <b>·</b>}{p}</>)}</p>
+    <p class="founders cap in">{f.founders}</p>
+
+    <footer class="cap in">
+      <a href={DISCORD} rel="noopener">{f.discord}</a>
+      <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+    </footer>
+  </main>
+
+  <script>
+    const form = document.getElementById('form') as HTMLFormElement, email = document.getElementById('email') as HTMLInputElement;
+    const enso = document.getElementById('enso')!, phr = document.getElementById('phr')!.children, sub = document.getElementById('sub')!;
+    const valid = (v: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+    const subText = sub.textContent;
+    function sync() {
+      const v = email.value.trim(), ok = valid(v);
+      form.classList.toggle('valid', ok); form.classList.remove('invalid');
+      enso.style.setProperty('--gap', ok ? '0' : (.17 - Math.min(v.length, 14) / 14 * .08).toFixed(3));   // le cercle se resserre en tapant, se ferme quand l'adresse est valide
+      phr[0].classList.toggle('on', !ok); phr[1].classList.toggle('on', ok);
+    }
+    email.addEventListener('input', sync);
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      if (!valid(email.value.trim())) { form.classList.remove('invalid'); void form.offsetWidth; form.classList.add('invalid'); email.setAttribute('aria-invalid', 'true'); email.focus(); return; }
+      email.removeAttribute('aria-invalid'); form.classList.add('busy'); sub.textContent = subText; sub.classList.remove('err');
+      try {
+        const r = await fetch('/api/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email.value.trim(), lang: form.dataset.lang }) });
+        if (!r.ok) throw new Error(String(r.status));
+        document.body.classList.add('joined'); enso.style.setProperty('--gap', '0');
+      } catch {
+        sub.textContent = sub.dataset.error!; sub.classList.add('err');
+      } finally { form.classList.remove('busy'); }
+    });
+    sync();
+  </script>
+</Base>
+
+<style is:global>
+  .suivre main { position:relative; z-index:1; min-height:100vh; min-height:100svh; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center;
+    padding:clamp(84px, 13vh, 130px) 24px clamp(70px, 10vh, 110px); }
+  .suivre .in { opacity:0; transform:translateY(10px); animation:in 1.4s var(--soft) forwards; }
+  .suivre .in:nth-child(2) { animation-delay:.15s; } .suivre .in:nth-child(3) { animation-delay:.3s; } .suivre .in:nth-child(4) { animation-delay:.45s; } .suivre .in:nth-child(5) { animation-delay:.6s; } .suivre .in:nth-child(6) { animation-delay:.75s; } .suivre .in:nth-child(7) { animation-delay:.9s; }
+  @keyframes in { to { opacity:1; transform:none; } }
+
+  .suivre .enso { position:relative; width:calc(var(--u) * 27); height:calc(var(--u) * 27); min-width:132px; min-height:132px; margin-bottom:clamp(22px, 4.6vh, 44px); }
+  .suivre .enso svg { width:100%; height:100%; overflow:visible; display:block; transform:rotate(-34deg); }
+  .suivre .enso .stroke { fill:none; stroke:var(--brun); stroke-width:.75px; stroke-linecap:round; stroke-dasharray:1; stroke-dashoffset:var(--gap, .17); transition:stroke-dashoffset 1.4s var(--soft), stroke .8s ease; }
+  .suivre .enso .dot { position:absolute; left:50%; top:50%; width:max(14px, calc(var(--u) * 3)); height:max(14px, calc(var(--u) * 3)); margin:calc(max(14px, var(--u) * 3) / -2); border-radius:50%; background:var(--braise); animation:breathe 4s ease-in-out infinite; }
+  @keyframes breathe { 0%,100% { transform:scale(1); } 50% { transform:scale(1.12); } }
+  .suivre .enso .ripple { position:absolute; inset:0; border-radius:50%; border:1px solid var(--brun); opacity:0; }
+  body.joined .enso .ripple { animation:ripple 3.4s ease-out infinite; }
+  body.joined .enso .ripple:nth-child(3) { animation-delay:.6s; } body.joined .enso .ripple:nth-child(4) { animation-delay:1.2s; }
+  @keyframes ripple { 0% { opacity:0; transform:scale(.3); } 18% { opacity:.5; } 100% { opacity:0; transform:scale(1.5); } }
+
+  .suivre h1, .suivre .welcome .h { font-weight:300; font-size:clamp(28px, calc(var(--u) * 6), 46px); letter-spacing:-.018em; line-height:1.12; margin-top:.5em; text-wrap:balance; }
+  .suivre .phr { margin-top:.7em; font-size:clamp(18px, calc(var(--u) * 3.2), 25px); line-height:1.4; }
+  .suivre .phr span { color:rgba(160,112,96,.55); transition:color .9s ease; }
+  .suivre .phr span.on { color:var(--brun); }
+  .suivre .eyebrow { color:var(--braise); }
+
+  .suivre form { margin-top:clamp(26px, 5vh, 46px); width:min(100%, 420px); position:relative; transition:opacity .7s ease, transform .7s var(--soft); }
+  .suivre .field { display:flex; align-items:center; gap:10px; border-bottom:1px solid rgba(59,31,16,.45); padding-bottom:8px; transition:border-color .5s ease; }
+  .suivre .field:focus-within { border-color:var(--brun); }
+  .suivre input { flex:1; min-width:0; font:inherit; font-size:clamp(18px, 2.3vw, 22px); color:var(--brun); background:none; border:0; outline:0; padding:8px 2px; text-align:left; }
+  .suivre input::placeholder { color:rgba(160,112,96,.6); }
+  .suivre input:focus-visible { outline:0; }
+  .suivre .send { flex:none; width:40px; height:40px; border-radius:50%; display:grid; place-items:center; color:var(--terre); transition:background .5s ease, color .5s ease, transform .5s var(--soft); }
+  .suivre .send svg { width:15px; height:11px; transition:transform .5s var(--soft); }
+  .suivre form.valid .send { background:var(--braise); color:#fbf3ea; }
+  .suivre form.valid .send:hover { transform:scale(1.06); } .suivre form.valid .send:hover svg { transform:translateX(2px); }
+  .suivre form.invalid .field { border-color:var(--braise); animation:shake .5s ease; }
+  @keyframes shake { 20% { transform:translateX(-5px); } 40% { transform:translateX(5px); } 60% { transform:translateX(-3px); } 80% { transform:translateX(3px); } }
+  .suivre form.busy { opacity:.5; pointer-events:none; }
+  .suivre .sub { margin-top:16px; font-size:14px; line-height:1.7; color:var(--brun-m); }
+  .suivre .sub.err { color:var(--braise); }
+  .suivre .perks { margin-top:clamp(20px, 3.6vh, 34px); }
+  .suivre .founders { margin-top:12px; color:var(--terre); opacity:.8; }
+  .suivre .welcome { display:none; margin-top:clamp(22px, 4vh, 40px); }
+  .suivre .welcome .h { margin:0; color:var(--brun); }
+  .suivre .welcome .serif { margin-top:.6em; font-size:clamp(17px, calc(var(--u) * 3), 23px); color:var(--brun-m); }
+  body.joined form, body.joined .founders, body.joined #title, body.joined #phr, body.joined .eyebrow { display:none; }
+  body.joined .welcome { display:block; animation:in 1.4s var(--soft) both; }
+
+  .suivre footer { margin-top:clamp(30px, 6vh, 60px); display:flex; flex-wrap:wrap; justify-content:center; gap:10px 34px; color:var(--brun-m); }
+  .suivre footer a { padding:6px 0; position:relative; }
+  .suivre footer a::after { content:''; position:absolute; left:0; right:.28em; bottom:2px; height:1px; background:currentColor; opacity:.35; }
+  .suivre footer a:hover { color:var(--brun); }
+  @media (prefers-reduced-motion: reduce) { .suivre .in, body.joined .welcome { animation:none; opacity:1; transform:none; } .suivre .enso .dot, body.joined .enso .ripple { animation:none; } .suivre .enso .stroke { transition-duration:.01s; } }
+</style>

@@ -1,0 +1,24 @@
+---
+// Les marges de toutes les pages : le logo (retour à l'accueil) et le menu.
+import { PATHS, T, type Lang, type Page } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  here?: Page;
+  other?: string;          // l'adresse de cette page dans l'autre langue (sinon : son accueil)
+}
+const { lang, here, other } = Astro.props;
+const t = T[lang].nav, o: Lang = lang === 'fr' ? 'en' : 'fr';
+const otherHref = other ?? (here ? PATHS[here][o] : PATHS.home[o]);
+---
+{here !== 'home' && <div class="veil" aria-hidden="true"></div>}
+<a class="chrome mark" href={PATHS.home[lang]} aria-label="Fragmnt"><span>Fr<span class="dia">a<span class="ember"></span></span>g</span><span class="mnt">mnt</span></a>
+<nav class="chrome top cap">
+  {here !== 'home' && <a class="opt" href={PATHS.home[lang]}>{t.home}</a>}
+  <a class:list={[{ here: here === 'project' }]} href={PATHS.project[lang]} aria-current={here === 'project' ? 'page' : undefined}>{t.project}</a>
+  <a class:list={['opt', { here: here === 'blog' }]} href={PATHS.blog[lang]} aria-current={here === 'blog' ? 'page' : undefined}>{t.blog}</a>
+  <a href={otherHref} hreflang={o} lang={o} aria-label={t.otherLabel}>{t.other}</a>
+  {here === 'follow'
+    ? <a class="here" href={PATHS.follow[lang]} aria-current="page">{t.follow}</a>
+    : <a class="pill" href={PATHS.follow[lang]}>{t.follow}</a>}
+</nav>

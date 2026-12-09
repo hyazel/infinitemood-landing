@@ -1,0 +1,70 @@
+---
+// Un article du blog : une colonne de lecture, le magatama en fin de texte.
+import { render, type CollectionEntry } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Chrome from '../components/Chrome.astro';
+import { PATHS, T, type Lang } from '../i18n';
+
+interface Props { lang: Lang; post: CollectionEntry<'blog'>; translation?: string }
+const { lang, post, translation } = Astro.props;
+const t = T[lang], b = t.blog;
+const { Content } = await render(post);
+const here = Astro.url.pathname, o: Lang = lang === 'fr' ? 'en' : 'fr';
+const alternates = { [lang]: here, ...(translation ? { [o]: translation } : {}) };
+const url = new URL(here, Astro.site).href;
+const jsonLd = {
+  '@context': 'https://schema.org', '@type': 'BlogPosting',
+  headline: post.data.title, description: post.data.description, datePublished: post.data.date.toISOString(),
+  inLanguage: lang, url, mainEntityOfPage: url, image: new URL('/img/og.jpg', Astro.site).href,
+  author: { '@type': 'Organization', name: 'Fragmnt', url: 'https://www.fragmnt.app/' },
+  publisher: { '@type': 'Organization', name: 'Fragmnt', logo: { '@type': 'ImageObject', url: 'https://www.fragmnt.app/favicon.svg' } },
+};
+---
+<Base lang={lang} title={`${post.data.title} — Fragmnt`} description={post.data.description} alternates={alternates} ogType="article" bodyClass="article" jsonLd={jsonLd}>
+  <Chrome lang={lang} here="blog" other={translation ?? PATHS.blog[o]} />
+  <main class="col">
+    <a class="cap back" href={PATHS.blog[lang]}><svg viewBox="0 0 14 10" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5H1M5 1 1 5l4 4"/></svg>{b.back}</a>
+    <article>
+      <header>
+        <time class="cap" datetime={post.data.date.toISOString().slice(0, 10)}>{b.date(post.data.date)}</time>
+        <h1>{post.data.title}</h1>
+        <p class="serif lede">{post.data.description}</p>
+      </header>
+      <div class="prose"><Content /></div>
+      <div class="end" aria-hidden="true"><svg viewBox="0 0 80 80"><path d="M38 8 C53 5,63 21,63 41 C63 60,52 72,40 73 C28 73,16 63,16 47 C16 29,22 11,38 8 Z"/></svg><i></i></div>
+    </article>
+    <p class="follow"><a class="cta cap" href={PATHS.follow[lang]}>{t.followCta}<svg viewBox="0 0 14 10" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 5h12M9 1l4 4-4 4"/></svg></a></p>
+  </main>
+</Base>
+
+<style is:global>
+  .article .back { display:inline-flex; align-items:center; gap:10px; color:var(--terre); transition:color .4s ease; }
+  .article .back svg { width:14px; height:10px; }
+  .article .back:hover { color:var(--brun); }
+  .article header { margin-top:clamp(40px, 8vh, 70px); }
+  .article time { color:var(--terre); }
+  .article h1 { margin-top:16px; font-weight:300; font-size:clamp(32px, calc(var(--u) * 7), 54px); letter-spacing:-.02em; line-height:1.08; text-wrap:balance; }
+  .article .lede { margin-top:clamp(18px, 3vh, 28px); font-size:clamp(20px, calc(var(--u) * 3.6), 27px); line-height:1.42; color:var(--brun); text-wrap:pretty; }
+
+  /* le texte de l'article (Markdown) */
+  .prose { margin-top:clamp(40px, 7vh, 64px); font-size:clamp(16px, 1.25vw, 18px); line-height:1.8; color:var(--brun-m); }
+  .prose > * + * { margin-top:1.1em; }
+  .prose h2 { margin-top:2.4em; font-weight:300; font-size:clamp(24px, calc(var(--u) * 4.4), 34px); letter-spacing:-.015em; line-height:1.18; color:var(--brun); }
+  .prose h3 { margin-top:2em; font-weight:400; font-size:9px; letter-spacing:.32em; text-transform:uppercase; color:var(--terre); }
+  .prose strong { font-weight:400; color:var(--brun); }
+  .prose em { font-style:normal; font-family:'Fraunces', Georgia, serif; font-variation-settings:'SOFT' 100, 'opsz' 36; }   /* jamais d'italique : la DA le veut droit */
+  .prose a { color:var(--braise); border-bottom:1px solid currentColor; }
+  .prose a:hover { color:var(--brun); }
+  .prose ul, .prose ol { padding-left:1.3em; }
+  .prose li + li { margin-top:.5em; }
+  .prose ul li::marker { color:var(--braise); }
+  .prose blockquote { padding-left:22px; border-left:1px solid var(--braise); font-family:'Fraunces', Georgia, serif; font-variation-settings:'SOFT' 100, 'opsz' 36; font-size:1.25em; line-height:1.5; color:var(--brun); }
+  .prose hr { border:0; height:1px; background:rgba(59,31,16,.14); margin:2.6em 0; }
+  .prose img { max-width:100%; height:auto; border-radius:4px; }
+
+  .article .end { position:relative; width:46px; height:46px; margin:clamp(50px, 9vh, 80px) auto 0; }
+  .article .end svg { width:100%; height:100%; overflow:visible; display:block; }
+  .article .end path { fill:none; stroke:var(--brun); stroke-width:1.2; vector-effect:non-scaling-stroke; }
+  .article .end i { position:absolute; left:56.25%; top:66.25%; width:13.75%; height:13.75%; margin:-6.875%; border-radius:50%; background:var(--braise); }
+  .article .follow { margin-top:clamp(40px, 7vh, 64px); text-align:center; }
+</style>

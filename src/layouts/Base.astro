@@ -1,0 +1,59 @@
+---
+// L'enveloppe de chaque page : langue, titre, description, et tout ce que Google et les réseaux lisent.
+import '../styles/base.css';
+import { PATHS, T, type Lang, type Page } from '../i18n';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  page?: Page;                          // une page du site : on relie ses deux langues (hreflang)
+  alternates?: Partial<Record<Lang, string>>;   // ou bien les adresses exactes de chaque langue (articles)
+  noindex?: boolean;
+  bodyClass?: string;
+  ogType?: 'website' | 'article';
+  jsonLd?: object;
+}
+const { lang, title, description, page, alternates, noindex = false, bodyClass, ogType = 'website', jsonLd } = Astro.props;
+const site = Astro.site!;
+const alt: Partial<Record<Lang, string>> = alternates ?? (page ? PATHS[page] : {});
+const abs = (p: string) => new URL(p, site).href;
+const canonical = abs(Astro.url.pathname);
+const image = abs('/img/og.jpg');
+---
+<!doctype html>
+<html lang={lang}>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>{title}</title>
+  <meta name="description" content={description}>
+  {noindex ? <meta name="robots" content="noindex"> : <link rel="canonical" href={canonical}>}
+  {!noindex && alt.fr && <link rel="alternate" hreflang="fr" href={abs(alt.fr)}>}
+  {!noindex && alt.en && <link rel="alternate" hreflang="en" href={abs(alt.en)}>}
+  {!noindex && alt.fr && <link rel="alternate" hreflang="x-default" href={abs(alt.fr)}>}
+  <meta name="theme-color" content="#ede9e3">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="sitemap" href="/sitemap-index.xml">
+
+  <meta property="og:type" content={ogType}>
+  <meta property="og:site_name" content="Fragmnt">
+  <meta property="og:locale" content={T[lang].locale}>
+  <meta property="og:title" content={title}>
+  <meta property="og:description" content={description}>
+  <meta property="og:url" content={canonical}>
+  <meta property="og:image" content={image}>
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400&family=Fraunces:opsz,wght,SOFT@9..144,300,0..100&display=swap" rel="stylesheet">
+  <slot name="head" />
+  {jsonLd && <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />}
+</head>
+<body class={bodyClass}>
+  <slot />
+</body>
+</html>

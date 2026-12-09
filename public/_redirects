@@ -1,1 +1,13 @@
-/* /index.html 200
+# Anciennes adresses du site (version React) → nouvelles adresses. 301 = déplacement définitif, Google transfère le référencement.
+/project            /projet/            301
+/project/           /projet/            301
+/follow             /suivre/            301
+/follow/            /suivre/            301
+/email-confirmed    /confirmation/      301
+/email-confirmed/   /confirmation/      301
+/exploration        /                   301
+/exploration/       /                   301
+/demo               /                   301
+/demo/              /                   301
+/weather_controller /                   301
+/sitemap.xml        /sitemap-index.xml  301

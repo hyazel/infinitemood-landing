@@ -1,0 +1,83 @@
+---
+// L'accueil : le récit en 19 temps. Les dessins sont ici, l'animation dans scripts/recit.js.
+// Tout le texte est aussi écrit en clair dans la page (bloc .sr) : Google le lit, les lecteurs d'écran aussi.
+import Base from '../layouts/Base.astro';
+import Chrome from '../components/Chrome.astro';
+import { PATHS, T, type Lang } from '../i18n';
+import './recit.css';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = T[lang], h = t.home, G = h.groups;
+const follow = PATHS.follow[lang];
+const arrow = '<svg viewBox="0 0 14 10" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 5h12M9 1l4 4-4 4"/></svg>';
+// ce que le script affiche, écran par écran (le bouton final est construit ici, dans la bonne langue)
+const data = {
+  groups: { ...G, cta: { ...G.cta, extra: `<a class="cta cap" href="${follow}">${t.followCta}${arrow}</a><p class="perks cap">${t.perks.join('<b>·</b>')}</p>` } },
+};
+const story = [G.app, G.hero, G.usage, G.sans, G.sens, G.duo, G.perso, G.outro, G.cta];
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'Organization', '@id': 'https://www.fragmnt.app/#org', name: 'Fragmnt', url: 'https://www.fragmnt.app/', logo: 'https://www.fragmnt.app/favicon.svg', email: 'hello@fragmnt.app' },
+    { '@type': 'WebSite', '@id': 'https://www.fragmnt.app/#site', name: 'Fragmnt', url: 'https://www.fragmnt.app/', inLanguage: ['fr', 'en'], publisher: { '@id': 'https://www.fragmnt.app/#org' } },
+  ],
+};
+---
+<Base lang={lang} title={h.title} description={h.description} page="home" bodyClass="recit" jsonLd={jsonLd}>
+  <script slot="head" is:inline>document.documentElement.classList.add('recit');</script>
+
+  <Chrome lang={lang} here="home" />
+  <div class="chrome keys">
+    <button type="button" class="prev" id="prev" aria-label={t.nav.prev}><svg viewBox="0 0 16 10" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5H1M5 1 1 5l4 4"/></svg></button>
+    <button type="button" class="next" id="next" aria-label={t.nav.next}><svg viewBox="0 0 16 10" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 5h14M11 1l4 4-4 4"/></svg></button>
+  </div>
+  <div class="rail"><b id="rail"></b></div>
+  <div id="probe"></div>
+
+  <!-- Le texte du récit, en clair -->
+  <main class="sr">
+    <h1>{h.h1}</h1>
+    {story.map(g => <>{'title' in g && g.title && <h2>{g.title}</h2>}{'phr' in g && g.phr && <p>{g.phr.join(' ')}</p>}</>)}
+    <p><a href={follow}>{t.followCta}</a></p>
+  </main>
+  <noscript><div class="noscript-story"><p><strong>{h.h1}</strong></p>{story.map(g => <p>{'title' in g && g.title} {'phr' in g && g.phr?.join(' ')}</p>)}<p><a href={follow}>{t.followCta}</a></p></div></noscript>
+
+  <div class="demo" id="demo" role="img" aria-label={h.demoAlt}><div class="demo-in" id="demoIn"><video id="demoLoop" loop playsinline preload="none"></video><video id="demoIntro" playsinline preload="none"></video><video id="demoSet" loop playsinline preload="none"></video></div></div>
+  <button class="chrome sound cap" id="sound" type="button" aria-pressed="true">{t.nav.sound}</button>
+
+  <div id="stage">
+    <div aria-hidden="true" class="el big" data-b="0" id="big"><span>Fr<span class="dia">a<span class="ember" id="bigEmber"></span></span>g</span><span class="mnt">mnt</span></div>
+
+    <div aria-hidden="true" class="el line" data-b="1-7"><svg id="lineSvg"><path id="linePath"/></svg></div>
+
+    <div aria-hidden="true" class="el maga" data-b="16-17"><svg viewBox="0 0 80 80"><path class="draw" pathLength="1" d="M38 8 C53 5,63 21,63 41 C63 60,52 72,40 73 C28 73,16 63,16 47 C16 29,22 11,38 8 Z"/></svg></div>
+
+    <div aria-hidden="true" class="el phone" data-b="1"><svg viewBox="0 0 105 200"><rect class="draw" pathLength="1" x="2" y="2" width="101" height="196" rx="19"/><path class="draw" pathLength="1" d="M43 11h19"/></svg></div>
+
+    <div aria-hidden="true" class="el machine" data-b="2"><svg viewBox="0 0 216 100">
+      <rect class="draw" pathLength="1" x="1" y="1" width="214" height="98" rx="9"/>
+      <rect class="ln" x="12" y="12" width="70" height="38" rx="3"/><path class="ln" id="screenWave"/>
+      <circle class="ln" cx="108" cy="31" r="10"/><circle class="ln" cx="136" cy="31" r="10"/><circle class="ln" cx="164" cy="31" r="10"/>
+      <path class="ln" d="M108 31v-7M136 31l5-5M164 31l-6.500-2.500"/>
+      <circle class="ln seat" id="knobSeat" cx="192" cy="31" r="12.500"/>
+      {Array.from({ length: 12 }, (_, i) => <rect class="ln key" x={12 + i * 16} y="62" width="13" height="26" rx="2"/>)}
+    </svg></div>
+
+    <div aria-hidden="true" class="el words" data-b="8-10" id="words">{h.words.map(w => <span class="w">{w}</span>)}</div>
+
+    <div aria-hidden="true" class="el furin" data-b="11"><svg viewBox="0 0 80 80"><path class="bell" id="ensoArc"/></svg></div>
+    <div aria-hidden="true" class="el pend" data-b="11" id="pend"></div>
+
+    <div aria-hidden="true" class="el ring" data-b="13"><svg viewBox="-100 -100 200 200"><path id="ringPath"/></svg></div>
+
+    <div aria-hidden="true" class="el enso" data-b="18"><svg viewBox="0 0 100 100"><path class="draw" pathLength="1" d="M50 6 C74 6 94 26 94 50 C94 75 74 94 50 94 C25 94 6 74 6 50 C6 30 19 13 37 8"/></svg></div>
+
+    <div id="dot" aria-hidden="true"></div>
+
+    <div class="el text" data-b="1-18" id="text"><h2 id="tTitle" aria-hidden="true"></h2><p id="tPhr" aria-hidden="true"></p><div id="tExtra"></div></div>
+  </div>
+
+  <script is:inline id="recit-data" type="application/json" set:html={JSON.stringify(data)} />
+  <script src="../scripts/recit.js"></script>
+</Base>

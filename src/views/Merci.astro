@@ -1,0 +1,36 @@
+---
+// Deux pages calmes sur le même modèle : la confirmation d'inscription (lien du mail Kit) et la page introuvable (404).
+// Un ensō fermé, une phrase, un retour.
+import Base from '../layouts/Base.astro';
+import Chrome from '../components/Chrome.astro';
+import { PATHS, T, type Lang } from '../i18n';
+
+interface Props { lang: Lang; kind: 'confirmation' | 'notFound' }
+const { lang, kind } = Astro.props;
+const t = T[lang];
+const c = kind === 'confirmation' ? t.confirmation : null, n = t.notFound;
+---
+<Base lang={lang} title={c ? c.title : n.title} description={c ? c.description : n.title} page={c ? 'confirmation' : undefined} noindex bodyClass="merci">
+  <Chrome lang={lang} here={c ? 'confirmation' : undefined} />
+  <main>
+    <div class="enso" aria-hidden="true"><svg viewBox="0 0 100 100"><path pathLength="1" d={c ? 'M50 5 A45 45 0 1 1 49.990 5' : 'M50 6 C74 6 94 26 94 50 C94 75 74 94 50 94 C25 94 6 74 6 50 C6 30 19 13 37 8'}/></svg><i></i></div>
+    <h1>{c ? c.h1 : n.h1}</h1>
+    {c && <p class="serif">{c.message}</p>}
+    {c && <p class="cap thanks">{c.thanks}</p>}
+    <a class="cta cap" href={PATHS.home[lang]}>{c ? c.back : n.back}<svg viewBox="0 0 14 10" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 5h12M9 1l4 4-4 4"/></svg></a>
+  </main>
+</Base>
+
+<style is:global>
+  .merci main { position:relative; z-index:1; min-height:100vh; min-height:100svh; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:110px 24px 80px; }
+  .merci .enso { position:relative; width:calc(var(--u) * 24); height:calc(var(--u) * 24); min-width:120px; min-height:120px; margin-bottom:clamp(22px, 4.6vh, 44px); }
+  .merci .enso svg { width:100%; height:100%; overflow:visible; display:block; transform:rotate(-34deg); }
+  .merci .enso path { fill:none; stroke:var(--brun); stroke-width:.75px; stroke-linecap:round; stroke-dasharray:1; stroke-dashoffset:1; animation:trace 2.4s var(--soft) .2s forwards; }
+  .merci .enso i { position:absolute; left:50%; top:50%; width:max(13px, calc(var(--u) * 2.8)); height:max(13px, calc(var(--u) * 2.8)); transform:translate(-50%, -50%); border-radius:50%; background:var(--braise); }
+  @keyframes trace { to { stroke-dashoffset:0; } }
+  .merci h1 { font-weight:300; font-size:clamp(28px, calc(var(--u) * 6), 46px); letter-spacing:-.018em; line-height:1.12; text-wrap:balance; }
+  .merci .serif { margin-top:.8em; max-width:26em; font-size:clamp(17px, calc(var(--u) * 3), 23px); line-height:1.5; color:var(--brun-m); text-wrap:balance; }
+  .merci .thanks { margin-top:22px; color:var(--terre); }
+  .merci .cta { margin-top:clamp(26px, 5vh, 44px); }
+  @media (prefers-reduced-motion: reduce) { .merci .enso path { animation:none; stroke-dashoffset:0; } }
+</style>
