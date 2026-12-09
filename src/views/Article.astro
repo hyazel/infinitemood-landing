@@ -17,7 +17,7 @@ const jsonLd = {
   headline: post.data.title, description: post.data.description, datePublished: post.data.date.toISOString(),
   inLanguage: lang, url, mainEntityOfPage: url, image: new URL('/img/og.jpg', Astro.site).href,
   author: { '@type': 'Organization', name: 'Fragmnt', url: 'https://www.fragmnt.app/' },
-  publisher: { '@type': 'Organization', name: 'Fragmnt', logo: { '@type': 'ImageObject', url: 'https://www.fragmnt.app/favicon.svg' } },
+  publisher: { '@type': 'Organization', name: 'Fragmnt', logo: { '@type': 'ImageObject', url: 'https://www.fragmnt.app/icon-512.png' } },
 };
 ---
 <Base lang={lang} title={`${post.data.title} — Fragmnt`} description={post.data.description} alternates={alternates} ogType="article" bodyClass="article" jsonLd={jsonLd}>
